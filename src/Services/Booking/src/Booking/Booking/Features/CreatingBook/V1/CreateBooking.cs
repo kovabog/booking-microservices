@@ -25,13 +25,13 @@ public record CreateBooking(Guid PassengerId, Guid FlightId, string Description)
     public Guid Id { get; init; } = NewId.NextGuid();
 }
 
-public record CreateBookingResult(ulong Id);
+public record CreateBookingResult(ulong Id, string SeatNumber);
 
 public record BookingCreatedDomainEvent(Guid Id, PassengerInfo PassengerInfo, Trip Trip) : Entity<Guid>, IDomainEvent;
 
 public record CreateBookingRequestDto(Guid PassengerId, Guid FlightId, string Description);
 
-public record CreateBookingResponseDto(ulong Id);
+public record CreateBookingResponseDto(ulong Id, string SeatNumber);
 
 public class CreateBookingEndpoint : IMinimalEndpoint
 {
@@ -140,6 +140,6 @@ internal class CreateBookingCommandHandler : ICommandHandler<CreateBooking, Crea
             aggrigate,
             cancellationToken);
 
-        return new CreateBookingResult(result);
+        return new CreateBookingResult(result, aggrigate.Trip.SeatNumber);
     }
 }
