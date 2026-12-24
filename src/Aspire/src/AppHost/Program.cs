@@ -233,8 +233,8 @@ var tempo = builder.AddContainer("tempo", "grafana/tempo:2.7.0")
     .WithArgs("--config.file=/etc/tempo.yaml")
     .WithEndpoint(port: 3200, targetPort: 3200, name: "http", isProxied: true, isExternal: false)
     .WithEndpoint(port: 9095, targetPort: 9095, name: "grpc", isProxied: true, isExternal: false)
-    .WithEndpoint(port: 4317, targetPort: 4317, name: "otlp-grpc", isProxied: true, isExternal: false)
-    .WithEndpoint(port: 4318, targetPort: 4318, name: "otlp-http", isProxied: true, isExternal: false);
+    .WithEndpoint(port: 24317, targetPort: 4317, name: "otlp-grpc", isProxied: true, isExternal: false)
+    .WithEndpoint(port: 24318, targetPort: 4318, name: "otlp-http", isProxied: true, isExternal: false);
 
 if (builder.ExecutionContext.IsPublishMode)
 {
@@ -253,7 +253,9 @@ if (builder.ExecutionContext.IsPublishMode)
 }
 
 var elasticsearch = builder.AddElasticsearch("elasticsearch")
-    .WithImage("docker.elastic.co/elasticsearch/elasticsearch:8.17.0")
+    // Set the registry separately: the integration defaults to docker.io and would prefix the full name with it.
+    .WithImage("elasticsearch/elasticsearch", "8.17.0")
+    .WithImageRegistry("docker.elastic.co")
     .WithEnvironment("discovery.type", "single-node")
     .WithEnvironment("cluster.name", "docker-cluster")
     .WithEnvironment("node.name", "docker-node")
@@ -303,6 +305,8 @@ if (builder.ExecutionContext.IsPublishMode)
 }
 
 // 5. Application Services
+// "http" and "https" come from each project's launchSettings.json. Configure those endpoints instead of
+// adding new ones: two endpoints on the same port make the Aspire proxies fight over it.
 var identity = builder.AddProject<Projects.Identity_Api>("identity-service")
     .WithReference(persistMessageDb)
     .WaitFor(persistMessageDb)
@@ -312,8 +316,8 @@ var identity = builder.AddProject<Projects.Identity_Api>("identity-service")
     .WaitFor(mongo)
     .WithReference(rabbitmq)
     .WaitFor(rabbitmq)
-    .WithHttpEndpoint(port: 6005, name: "identity-http")
-    .WithHttpsEndpoint(port: 5005, name: "identity-https");
+    .WithEndpoint("http", e => e.Port = 6005)
+    .WithEndpoint("https", e => e.Port = 5005);
 
 var passenger = builder.AddProject<Projects.Passenger_Api>("passenger-service")
     .WithReference(persistMessageDb)
@@ -324,8 +328,8 @@ var passenger = builder.AddProject<Projects.Passenger_Api>("passenger-service")
     .WaitFor(mongo)
     .WithReference(rabbitmq)
     .WaitFor(rabbitmq)
-    .WithHttpEndpoint(port: 6012, name: "passenger-http")
-    .WithHttpsEndpoint(port: 5012, name: "passenger-https");
+    .WithEndpoint("http", e => e.Port = 6012)
+    .WithEndpoint("https", e => e.Port = 5012);
 
 var flight = builder.AddProject<Projects.Flight_Api>("flight-service")
     .WithReference(persistMessageDb)
@@ -336,8 +340,8 @@ var flight = builder.AddProject<Projects.Flight_Api>("flight-service")
     .WaitFor(mongo)
     .WithReference(rabbitmq)
     .WaitFor(rabbitmq)
-    .WithHttpEndpoint(port: 5004, name: "flight-http")
-    .WithHttpsEndpoint(port: 5003, name: "flight-https");
+    .WithEndpoint("http", e => e.Port = 5004)
+    .WithEndpoint("https", e => e.Port = 5003);
 
 var booking = builder.AddProject<Projects.Booking_Api>("booking-service")
     .WithReference(persistMessageDb)
@@ -348,11 +352,11 @@ var booking = builder.AddProject<Projects.Booking_Api>("booking-service")
     .WaitFor(mongo)
     .WithReference(rabbitmq)
     .WaitFor(rabbitmq)
-    .WithHttpEndpoint(port: 6010, name: "booking-http")
-    .WithHttpsEndpoint(port: 5010, name: "booking-https");
+    .WithEndpoint("http", e => e.Port = 6010)
+    .WithEndpoint("https", e => e.Port = 5010);
 
 var gateway = builder.AddProject<Projects.ApiGateway>("api-gateway")
-    .WithHttpEndpoint(port: 5001, name: "gateway-http")
-    .WithHttpsEndpoint(port: 5000, name: "gateway-https");
+    .WithEndpoint("http", e => e.Port = 5001)
+    .WithEndpoint("https", e => e.Port = 5000);
 
 builder.Build().Run();
