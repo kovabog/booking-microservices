@@ -14,7 +14,10 @@ public class AirportMappings : IRegister
 
         config.NewConfig<Airport, AirportReadModel>()
             .Map(d => d.Id, s => NewId.NextGuid())
-            .Map(d => d.AirportId, s => s.Id.Value);
+            .Map(d => d.AirportId, s => s.Id.Value)
+            .Map(d => d.Name, s => s.Name.Value)
+            .Map(d => d.Address, s => s.Address.Value)
+            .Map(d => d.Code, s => s.Code.Value);
 
         config.NewConfig<CreateAirportRequestDto, CreateAirport>()
             .ConstructUsing(x => new CreateAirport(x.Name, x.Address, x.Code));
