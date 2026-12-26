@@ -63,12 +63,13 @@ public class CreateBookingEndpoint : IMinimalEndpoint
     }
 }
 
-public class CreateBookingValidator : AbstractValidator<CreateBooking>
+public class GetBookingsValidator : AbstractValidator<CreateBooking>
 {
-    public CreateBookingValidator()
+    public GetBookingsValidator()
     {
         RuleFor(x => x.FlightId).NotNull().WithMessage("FlightId is required!");
         RuleFor(x => x.PassengerId).NotNull().WithMessage("PassengerId is required!");
+        RuleFor(x => x.Description).MaximumLength(100).WithMessage("Cannot be longer than 100 symbols");
     }
 }
 

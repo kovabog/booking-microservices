@@ -257,3 +257,10 @@ authorization: bearer {{Authenticate.response.body.access_token}}
   "description": "I want to fly to iran"
 }
 ###
+
+###
+# @name Get_Bookings
+GET {{api-gateway}}/booking/api/v1/booking
+authorization: bearer {{Authenticate.response.body.access_token}}
+
+###
