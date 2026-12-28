@@ -1,15 +1,9 @@
 namespace Booking.Booking.Features.CreatingBook.V1;
 
 using Ardalis.GuardClauses;
-using Griffin.Core;
 using Griffin.Core.CQRS;
-using Griffin.Core.Event;
-using Griffin.Core.Model;
-using Griffin.EventStoreDB.Repository;
 using Griffin.Web;
 using Duende.IdentityServer.EntityFramework.Entities;
-using Exceptions;
-using Flight;
 using FluentValidation;
 using Mapster;
 using MapsterMapper;
@@ -17,12 +11,9 @@ using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Passenger;
-using ValueObjects;
 using global::Booking.Data;
 using MongoDB.Driver;
 using MongoDB.Driver.Linq;
-using global::Booking.Booking.Models;
 using global::Booking.Booking.Dtos;
 
 public record GetBookings() : IQuery<GetBookingsResult>
