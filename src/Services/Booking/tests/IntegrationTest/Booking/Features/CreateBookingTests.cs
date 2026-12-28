@@ -14,6 +14,7 @@ using NSubstitute;
 using Passenger;
 using Xunit;
 using GetByIdRequest = Flight.GetByIdRequest;
+using Booking;
 
 namespace Integration.Test.Booking.Features
 {
@@ -40,7 +41,7 @@ namespace Integration.Test.Booking.Features
             // Assert
             response?.Id.Should().BeGreaterThanOrEqualTo(0);
 
-            (await Fixture.WaitForPublishing<BookingCreated>()).Should().Be(true);
+            (await Fixture.WaitForPublishing<BookingConfirmed>()).Should().Be(true);
         }
 
         private void MockPassengerGrpcServices(IServiceCollection services)
