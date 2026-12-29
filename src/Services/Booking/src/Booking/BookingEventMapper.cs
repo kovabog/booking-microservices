@@ -12,7 +12,13 @@ public sealed class BookingEventMapper : IEventMapper
     {
         return @event switch
         {
-            BookingCreatedDomainEvent e => new BookingConfirmed(e.Id, e.Trip.FlightNumber, e.Trip.SeatNumber),
+            BookingCreatedDomainEvent e => new BookingConfirmed
+            {
+                Id = e.Id,
+                FlightNumber = e.Trip.FlightNumber,
+                SeatNumber = e.Trip.SeatNumber,
+                PassengerName = e.PassengerInfo.Name,
+            },
             _ => null
         };
     }

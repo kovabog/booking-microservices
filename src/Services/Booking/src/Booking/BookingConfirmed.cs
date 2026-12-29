@@ -4,4 +4,10 @@ using Wolverine.Attributes;
 namespace Booking;
 
 [MessageIdentity("booking-confirmed")]
-public record BookingConfirmed(Guid Id, string FlightNumber, string SeatNumber) : IIntegrationEvent;
+public record BookingConfirmed : IIntegrationEvent
+{
+    public required Guid Id { get; init; }
+    public required string FlightNumber { get; init; }
+    public required string SeatNumber { get; init; }
+    public required string PassengerName { get; init; }
+}
