@@ -14,6 +14,8 @@ using Humanizer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Wolverine.ErrorHandling;
+using Wolverine.Runtime.Handlers;
 
 public class BookingConfirmedHandler
 {
@@ -24,6 +26,27 @@ public class BookingConfirmedHandler
     {
         _logger = logger;
         _flightDbContext = flightDbContext;
+    }
+
+    public static void Configure(HandlerChain chain)
+    {
+        // Put the message back on the queue
+        chain.OnException<IOException>().Requeue();
+
+        // Retrying won't help: drop it
+        chain.OnException<ArgumentException>().MoveToErrorQueue();
+
+        chain.OnException<Exception>()
+            .RetryWithCooldown(
+                TimeSpan.FromMilliseconds(20),
+                TimeSpan.FromMilliseconds(500),
+                TimeSpan.FromMilliseconds(800),
+                TimeSpan.FromSeconds(1))
+            .Then.MoveToErrorQueue();
+
+        // Less log noise for this message only
+        chain.ProcessingLogLevel = LogLevel.None;
+        chain.SuccessLogLevel = LogLevel.Debug;
     }
 
     public async Task Handle(BookingConfirmed message, CancellationToken cancellationToken)
