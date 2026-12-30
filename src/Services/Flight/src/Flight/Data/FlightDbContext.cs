@@ -21,6 +21,7 @@ public sealed class FlightDbContext : AppDbContextBase
     public DbSet<Airport> Airports => Set<Airport>();
     public DbSet<Aircraft> Aircraft => Set<Aircraft>();
     public DbSet<Seat> Seats => Set<Seat>();
+    public DbSet<ProcessedBookingConfirmation> ProcessedBookingConfirmations => Set<ProcessedBookingConfirmation>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
